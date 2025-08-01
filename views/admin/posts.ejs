@@ -1,0 +1,104 @@
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">
+                <i class="fas fa-file-alt me-2"></i>Post Management
+            </h1>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">All Posts</h6>
+        </div>
+        <div class="card-body">
+            <% if (posts && posts.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Status</th>
+                                <th>Views</th>
+                                <th>Likes</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% posts.forEach(post => { %>
+                                <tr>
+                                    <td>
+                                        <strong><%= post.title %></strong>
+                                        <% if (post.category) { %>
+                                            <br><span class="badge bg-primary"><%= post.category %></span>
+                                        <% } %>
+                                    </td>
+                                    <td><%= post.author.firstName %> <%= post.author.lastName %></td>
+                                    <td>
+                                        <span class="badge bg-<%= post.status === 'published' ? 'success' : 'warning' %>">
+                                            <%= post.status %>
+                                        </span>
+                                    </td>
+                                    <td><%= post.views || 0 %></td>
+                                    <td><%= post.likes ? post.likes.length : 0 %></td>
+                                    <td><%= new Date(post.createdAt).toLocaleDateString() %></td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="/posts/<%= post.slug %>" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="/posts/<%= post._id %>/edit" class="btn btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button class="btn btn-outline-danger delete-post" 
+                                                    data-post-id="<%= post._id %>"
+                                                    data-post-title="<%= post.title %>">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <div class="text-center py-4">
+                    <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No posts found</h5>
+                    <p class="text-muted">There are no posts created yet.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+// Delete post functionality
+document.querySelectorAll('.delete-post').forEach(button => {
+    button.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const postTitle = this.dataset.postTitle;
+        
+        if (confirm(`Are you sure you want to delete "${postTitle}"? This action cannot be undone.`)) {
+            fetch(`/admin/posts/${postId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error deleting post');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error deleting post');
+            });
+        }
+    });
+});
+</script> 

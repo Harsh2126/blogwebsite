@@ -1,0 +1,179 @@
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Search Header -->
+            <div class="mb-4">
+                <h2 class="mb-3">
+                    <i class="fas fa-search me-2"></i>Search Results
+                </h2>
+                <% if (query) { %>
+                    <p class="text-muted">
+                        Found <%= posts.length %> result(s) for "<strong><%= query %></strong>"
+                    </p>
+                <% } %>
+            </div>
+
+            <!-- Search Results -->
+            <% if (posts && posts.length > 0) { %>
+                <div class="row">
+                    <% posts.forEach(post => { %>
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <% if (post.featuredImage) { %>
+                                    <img src="<%= post.featuredImage %>" class="card-img-top" alt="<%= post.title %>" 
+                                         style="height: 200px; object-fit: cover;">
+                                <% } %>
+                                <div class="card-body">
+                                    <div class="mb-2">
+                                        <% if (post.category) { %>
+                                            <span class="badge bg-primary me-2"><%= post.category %></span>
+                                        <% } %>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i><%= post.readingTime || 5 %> min read
+                                        </small>
+                                    </div>
+                                    <h5 class="card-title">
+                                        <a href="/posts/<%= post.slug %>" class="text-decoration-none text-dark">
+                                            <%= post.title %>
+                                        </a>
+                                    </h5>
+                                    <% if (post.excerpt) { %>
+                                        <p class="card-text text-muted"><%= post.excerpt %></p>
+                                    <% } %>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            By <%= post.author.firstName %> <%= post.author.lastName %>
+                                        </small>
+                                        <div class="d-flex gap-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-eye me-1"></i><%= post.views || 0 %>
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-heart me-1"></i><%= post.likes ? post.likes.length : 0 %>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <%= new Date(post.createdAt).toLocaleDateString() %>
+                                        </small>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary btn-sm like-btn" 
+                                                    data-post-id="<%= post._id %>"
+                                                    data-liked="<%= user && post.likes && post.likes.includes(user._id) %>">
+                                                <i class="fas fa-heart"></i>
+                                                <span class="like-count"><%= post.likes ? post.likes.length : 0 %></span>
+                                            </button>
+                                            <button class="btn btn-outline-secondary btn-sm share-btn" 
+                                                    data-post-id="<%= post._id %>"
+                                                    data-post-title="<%= post.title %>">
+                                                <i class="fas fa-share"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+
+                <!-- Pagination -->
+                <% if (totalPages > 1) { %>
+                    <nav aria-label="Search results pagination">
+                        <ul class="pagination justify-content-center">
+                            <% if (hasPrevPage) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="/search?q=<%= query %>&page=<%= prevPage %>">
+                                        <i class="fas fa-chevron-left"></i> Previous
+                                    </a>
+                                </li>
+                            <% } %>
+                            
+                            <% for (let i = 1; i <= totalPages; i++) { %>
+                                <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                                    <a class="page-link" href="/search?q=<%= query %>&page=<%= i %>"><%= i %></a>
+                                </li>
+                            <% } %>
+                            
+                            <% if (hasNextPage) { %>
+                                <li class="page-item">
+                                    <a class="page-link" href="/search?q=<%= query %>&page=<%= nextPage %>">
+                                        Next <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            <% } %>
+                        </ul>
+                    </nav>
+                <% } %>
+            <% } else { %>
+                <!-- No Results -->
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted">No results found</h4>
+                    <p class="text-muted">
+                        Try adjusting your search terms or browse our posts to find what you're looking for.
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="/posts" class="btn btn-primary">
+                            <i class="fas fa-book-open me-2"></i>Browse All Posts
+                        </a>
+                        <a href="/" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-2"></i>Go Home
+                        </a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-search me-2"></i>Search Tips
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                            Use specific keywords for better results
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-tags text-info me-2"></i>
+                            Try searching by tags or categories
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-user text-success me-2"></i>
+                            Search for posts by author name
+                        </li>
+                        <li>
+                            <i class="fas fa-calendar text-primary me-2"></i>
+                            Filter by date ranges
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-fire me-2"></i>Popular Searches
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/search?q=javascript" class="badge bg-primary text-decoration-none">JavaScript</a>
+                        <a href="/search?q=web development" class="badge bg-primary text-decoration-none">Web Development</a>
+                        <a href="/search?q=technology" class="badge bg-primary text-decoration-none">Technology</a>
+                        <a href="/search?q=lifestyle" class="badge bg-primary text-decoration-none">Lifestyle</a>
+                        <a href="/search?q=travel" class="badge bg-primary text-decoration-none">Travel</a>
+                        <a href="/search?q=food" class="badge bg-primary text-decoration-none">Food</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
